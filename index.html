@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hermes — Setup Manual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1B1714;
+    --panel:#211C16;
+    --panel-2:#2A2419;
+    --parchment:#EFE6D3;
+    --brass:#C8923D;
+    --brass-dim:#7A5B2C;
+    --green:#5C9B6E;
+    --text:#ECE4D3;
+    --text-muted:#9C9284;
+    --line:rgba(236,228,212,0.12);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter','Noto Sans SC',sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  ::selection{background:var(--brass-dim); color:var(--text);}
+
+  .progress-bar{position:fixed; top:0; left:0; height:2px; background:var(--brass); width:0%; z-index:30;}
+
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; gap:10px;
+    padding:14px 24px;
+    background:rgba(27,23,20,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:.05em;
+  }
+  .wordmark{font-weight:600;}
+  .wordmark-sub{color:var(--text-muted);}
+  .lang-toggle{display:flex; gap:4px; margin-left:auto;}
+  .lang-btn{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.04em;
+    color:var(--text-muted); background:transparent; border:1px solid var(--line);
+    padding:4px 11px; border-radius:999px; cursor:pointer; transition:all .2s ease;
+  }
+  .lang-btn.active{color:var(--bg); background:var(--brass); border-color:var(--brass);}
+  .lang-btn:hover{color:var(--text); border-color:var(--brass-dim);}
+
+  .hero{max-width:1100px; margin:0 auto; padding:56px 24px 32px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--brass);
+  }
+  h1{
+    font-family:'Fraunces',serif; font-weight:600; font-size:clamp(38px,6vw,68px);
+    line-height:1.05; letter-spacing:-0.01em; margin:16px 0 18px;
+  }
+  h1 em{font-style:italic; color:var(--brass); font-weight:500;}
+  .subhead{font-size:17px; color:var(--text-muted); max-width:600px; line-height:1.65;}
+  .scroll-cue{margin-top:28px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-muted);}
+
+  .switchboard{margin-top:40px; max-width:640px; width:100%;}
+  .sb-caption{margin-top:10px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-muted); letter-spacing:.03em;}
+
+  @media (prefers-reduced-motion: no-preference){
+    .sb-glow{animation:pulseGlow 3.4s ease-in-out infinite;}
+    .sb-fade{animation:fadeIn 1s ease both;}
+  }
+  @keyframes pulseGlow{
+    0%,100%{opacity:1;}
+    50%{opacity:.55;}
+  }
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(6px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .layout{
+    display:grid; grid-template-columns:190px 1fr; gap:48px;
+    max-width:1100px; margin:0 auto; padding:0 24px;
+  }
+  .rail{
+    position:sticky; top:78px; align-self:start;
+    display:flex; flex-direction:column; gap:20px;
+    padding-top:8px;
+  }
+  .jack{
+    display:flex; align-items:center; gap:10px;
+    text-decoration:none; color:var(--text-muted);
+    font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.04em;
+    transition:color .25s ease;
+  }
+  .jack .ring{
+    width:13px; height:13px; border-radius:50%; flex:0 0 auto;
+    border:2px solid var(--text-muted); background:transparent;
+    transition:all .3s ease;
+  }
+  .jack .num{opacity:.65; transition:opacity .25s ease, color .25s ease;}
+  .jack.active{color:var(--text);}
+  .jack.active .ring{border-color:var(--brass); background:var(--brass); box-shadow:0 0 0 4px rgba(200,146,61,0.18);}
+  .jack.active .num{color:var(--brass); opacity:1;}
+  .jack.done{color:var(--text);}
+  .jack.done .ring{border-color:var(--green); background:var(--green);}
+  .jack.done .num{color:var(--green); opacity:1;}
+
+  main.content{padding-bottom:40px;}
+
+  .guide{padding:56px 0; border-top:1px solid var(--line); scroll-margin-top:84px;}
+  .guide:first-of-type{border-top:1px solid var(--line);}
+  .guide-head{display:flex; align-items:flex-start; gap:18px;}
+  .chip{
+    flex:0 0 auto; width:46px; height:46px; border-radius:50%;
+    border:1.5px solid var(--brass-dim); display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; color:var(--brass); font-size:14px;
+  }
+  .titles h2{
+    font-family:'Fraunces',serif; font-weight:600; font-size:clamp(25px,3.2vw,34px);
+    margin:0 0 8px;
+  }
+  .dek{color:var(--text-muted); font-size:15.5px; max-width:600px; margin:0 0 10px;}
+  .meta{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.04em;
+    color:var(--text-muted); text-transform:uppercase;
+  }
+  .meta span.tag{color:var(--brass);}
+
+  .body-copy{max-width:680px; margin-top:22px; font-size:15.5px; color:var(--text);}
+  .body-copy p{margin:0 0 14px;}
+
+  .block-title{
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--brass);
+    margin:38px 0 14px; display:flex; align-items:center; gap:8px;
+  }
+  .block-title::before{content:''; width:6px; height:6px; background:var(--brass); display:inline-block;}
+
+  .steps{position:relative; margin-top:18px; max-width:680px;}
+  .steps::before{content:''; position:absolute; left:13px; top:13px; bottom:13px; width:1px; background:var(--line);}
+  .step{display:flex; gap:16px; padding-bottom:20px; position:relative;}
+  .step:last-child{padding-bottom:0;}
+  .marker{
+    flex:0 0 auto; width:26px; height:26px; border-radius:50%;
+    background:var(--panel-2); border:1.5px solid var(--brass-dim); color:var(--brass);
+    font-family:'IBM Plex Mono',monospace; font-size:12px;
+    display:flex; align-items:center; justify-content:center; z-index:1;
+  }
+  .step-body h4{margin:0 0 4px; font-size:15.5px; font-weight:600; color:var(--text);}
+  .step-body p{margin:0; font-size:14.5px; color:var(--text-muted); line-height:1.55;}
+
+  .terminal{
+    background:#13110D; border:1px solid var(--line); border-radius:6px;
+    padding:14px 16px; margin:16px 0; max-width:680px; overflow-x:auto;
+  }
+  .terminal .tag{
+    display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted);
+    background:var(--panel-2); padding:2px 7px; border-radius:3px; margin-bottom:8px;
+  }
+  .terminal code{
+    display:block; font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:var(--brass);
+  }
+  .terminal pre{margin:0; overflow-x:auto;}
+  .terminal pre code{
+    display:block; white-space:pre; font-size:12.5px; line-height:1.65; color:var(--brass);
+  }
+  .inline-link{color:var(--brass); text-decoration:underline; text-decoration-color:var(--brass-dim);}
+
+  .gotcha-table{width:100%; max-width:680px; border-collapse:collapse; margin-top:14px; font-size:13.5px;}
+  .gotcha-table th{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.05em;
+    color:var(--brass); text-align:left; padding:8px 14px 8px 0; border-bottom:1px solid var(--line);
+  }
+  .gotcha-table td{padding:10px 14px 10px 0; border-bottom:1px solid var(--line); color:var(--text-muted); vertical-align:top;}
+  .gotcha-table td:first-child{color:var(--text); font-family:'IBM Plex Mono',monospace; font-size:12.5px; white-space:nowrap;}
+
+  .idea-card{background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:20px 22px; margin-bottom:16px;}
+  .idea-card:last-child{margin-bottom:0;}
+  .idea-card-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--line);
+  }
+  .idea-card-head h5{font-family:'Fraunces',serif; font-weight:600; font-size:18px; color:var(--text); margin:0;}
+  .idea-count{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--brass); background:var(--panel);
+    padding:2px 9px; border-radius:999px; border:1px solid var(--brass-dim); white-space:nowrap;
+  }
+  .idea-list{display:grid; grid-template-columns:1fr 1fr; gap:5px 28px; list-style:none; margin:0; padding:0;}
+  .idea-list li{font-size:13.5px; color:var(--text-muted); line-height:1.55; padding-left:14px; position:relative;}
+  .idea-list li::before{content:'–'; position:absolute; left:0; top:0; color:var(--brass-dim);}
+  @media (max-width:700px){.idea-list{grid-template-columns:1fr;}}
+
+  .callout{
+    border-left:3px solid var(--brass); background:var(--panel-2);
+    padding:14px 18px; border-radius:4px; margin:18px 0; max-width:680px;
+    font-size:14.5px; color:var(--text);
+  }
+  .callout.safety{border-left-color:var(--green);}
+  .callout strong{color:var(--text);}
+
+  .card-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:20px 0 6px; max-width:760px;}
+  .card{background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:16px 18px;}
+  .card h5{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.05em;
+    text-transform:uppercase; color:var(--brass); margin:0 0 8px;
+  }
+  .card p{margin:0; font-size:13.5px; color:var(--text-muted); line-height:1.55;}
+
+  .loop{display:flex; align-items:center; gap:10px; margin:22px 0 30px; flex-wrap:wrap;}
+  .pill{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.04em;
+    text-transform:uppercase; color:var(--text); background:var(--panel-2);
+    border:1px solid var(--brass-dim); padding:8px 16px; border-radius:999px;
+  }
+  .loop .arrow{color:var(--text-muted); font-size:14px;}
+
+  .routine-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; max-width:760px;}
+  .routine-card{background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:18px 20px;}
+  .routine-card h5{
+    font-family:'Fraunces',serif; font-weight:600; font-size:17px; margin:0 0 8px; color:var(--text);
+  }
+  .routine-card p{margin:0 0 10px; font-size:13.5px; color:var(--text-muted); line-height:1.55;}
+  .routine-card ol{margin:0; padding-left:18px; font-size:13.5px; color:var(--text-muted);}
+  .routine-card ol li{margin-bottom:6px;}
+
+  .closing-line{
+    margin-top:30px; font-family:'Fraunces',serif; font-style:italic; font-size:18px;
+    color:var(--text); max-width:600px;
+  }
+
+  .sitefooter{
+    max-width:1100px; margin:0 auto; padding:44px 24px 70px;
+    border-top:1px solid var(--line); font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px; color:var(--text-muted);
+  }
+  .sitefooter strong{color:var(--text);}
+
+  @media (max-width:880px){
+    .layout{grid-template-columns:1fr;}
+    .rail{
+      position:sticky; top:49px; flex-direction:row; overflow-x:auto;
+      gap:18px; background:var(--bg); padding:14px 4px;
+      border-bottom:1px solid var(--line); z-index:15; margin-bottom:8px;
+    }
+    .rail .label{display:none;}
+    .card-grid{grid-template-columns:1fr;}
+    .routine-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width:520px){
+    .topbar{flex-wrap:wrap;}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <span class="wordmark">HERMES</span><span class="wordmark-sub" data-i18n="topbar-sub">/ setup manual</span>
+  <div class="lang-toggle">
+    <button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" data-lang="zh" onclick="setLang('zh')">中文</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow" data-i18n="hero-eyebrow">Personal automation · field guide</div>
+  <h1 data-i18n="hero-h1">Build your own AI <em>chief of staff</em>.</h1>
+  <p class="subhead" data-i18n="hero-subhead">Hermes lives inside the apps you already use, remembers context between conversations, and can work without being asked once it's wired up. This manual covers six connections — install through automation — in the order you'll actually need them.</p>
+
+  <svg class="switchboard sb-fade" viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of a patch panel with two jacks connected by cables and four still open">
+    <rect x="20" y="40" width="600" height="100" rx="10" fill="#211C16" stroke="rgba(236,228,212,0.12)" stroke-width="1"/>
+    <path d="M 96 60 C 96 10, 200 10, 200 60" fill="none" stroke="#C8923D" stroke-width="3" stroke-linecap="round" class="sb-glow"/>
+    <path d="M 288 60 C 288 0, 420 0, 420 60" fill="none" stroke="#C8923D" stroke-width="3" stroke-linecap="round" class="sb-glow"/>
+    <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#9C9284" letter-spacing="0.5">
+      <circle cx="96" cy="90" r="15" fill="#C8923D"/>
+      <circle cx="192" cy="90" r="15" fill="none" stroke="#9C9284" stroke-width="2"/>
+      <circle cx="288" cy="90" r="15" fill="#C8923D"/>
+      <circle cx="384" cy="90" r="15" fill="none" stroke="#9C9284" stroke-width="2"/>
+      <circle cx="480" cy="90" r="15" fill="none" stroke="#9C9284" stroke-width="2"/>
+      <circle cx="560" cy="90" r="15" fill="none" stroke="#9C9284" stroke-width="2"/>
+    </g>
+  </svg>
+  <div class="sb-caption" data-i18n="hero-caption">six connections — wired one at a time</div>
+  <div class="scroll-cue" data-i18n="hero-scroll">↓ start with Install</div>
+</section>
+
+<div class="layout">
+  <nav class="rail" id="rail">
+    <a href="#s01" class="jack" data-target="s01"><span class="ring"></span><span class="num">01</span><span class="label" data-i18n="nav-01">Install</span></a>
+    <a href="#s02" class="jack" data-target="s02"><span class="ring"></span><span class="num">02</span><span class="label" data-i18n="nav-02">Telegram</span></a>
+    <a href="#s03" class="jack" data-target="s03"><span class="ring"></span><span class="num">03</span><span class="label" data-i18n="nav-03">Personalize</span></a>
+    <a href="#s04" class="jack" data-target="s04"><span class="ring"></span><span class="num">04</span><span class="label" data-i18n="nav-04">Voice</span></a>
+    <a href="#s05" class="jack" data-target="s05"><span class="ring"></span><span class="num">05</span><span class="label" data-i18n="nav-05">Workspace</span></a>
+    <a href="#s06" class="jack" data-target="s06"><span class="ring"></span><span class="num">06</span><span class="label" data-i18n="nav-06">Cron jobs</span></a>
+    <a href="#s07" class="jack" data-target="s07"><span class="ring"></span><span class="num">07</span><span class="label" data-i18n="nav-07">Publish</span></a>
+    <a href="#s08" class="jack" data-target="s08"><span class="ring"></span><span class="num">08</span><span class="label" data-i18n="nav-08">Capabilities</span></a>
+  </nav>
+
+  <main class="content">
+
+    <!-- 01 INSTALL -->
+    <section id="s01" class="guide">
+      <div class="guide-head">
+        <div class="chip">01</div>
+        <div class="titles">
+          <h2 data-i18n="s1-h2">Install &amp; connect a model</h2>
+          <p class="dek" data-i18n="s1-dek">Pick a machine, install the app, and choose the model that runs your agent.</p>
+          <div class="meta" data-i18n="s1-meta">6 steps · <span class="tag">uses: desktop app</span></div>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card" data-i18n="s1-card1">
+          <h5>Mac Mini</h5>
+          <p>Stays on around the clock. Give it its own user account and Gmail address so you can control exactly what it can reach.</p>
+        </div>
+        <div class="card" data-i18n="s1-card2">
+          <h5>Your laptop</h5>
+          <p>Works fine day-to-day, but Hermes goes offline whenever your laptop sleeps or closes.</p>
+        </div>
+        <div class="card" data-i18n="s1-card3">
+          <h5>Cloud VPS</h5>
+          <p>Roughly $5–10/month and always on, but you're on your own for setup and upkeep.</p>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step"><span class="marker">1</span><div class="step-body" data-i18n="s1-step1"><h4>Choose your hardware</h4><p>Weigh the trade-offs above and pick where Hermes will live.</p></div></div>
+        <div class="step"><span class="marker">2</span><div class="step-body" data-i18n="s1-step2"><h4>Download the desktop app</h4><p>Search "Hermes desktop app" and grab the macOS or Windows build.</p></div></div>
+        <div class="step"><span class="marker">3</span><div class="step-body" data-i18n="s1-step3"><h4>Install and launch it</h4><p>Drag the icon into Applications (or run the Windows installer), then open the app.</p></div></div>
+        <div class="step"><span class="marker">4</span><div class="step-body" data-i18n="s1-step4"><h4>Connect an AI model</h4><p>During first-run setup, link an account. A GPT-based model via Codex tends to balance cost and rate limits well for everyday use; Claude reasons beautifully but is billed through the API, which adds up fast for an always-on agent.</p></div></div>
+        <div class="step"><span class="marker">5</span><div class="step-body" data-i18n="s1-step5"><h4>Confirm the right model is active</h4><p>Setup sometimes defaults to a different model than the one you picked — double check the model picker, then turn on "high effort" and "fast mode" if you want quicker, more thorough replies.</p></div></div>
+        <div class="step"><span class="marker">6</span><div class="step-body" data-i18n="s1-step6"><h4>Say hello</h4><p>Send a test message in the desktop app to confirm it responds before moving on.</p></div></div>
+      </div>
+    </section>
+
+    <!-- 02 TELEGRAM -->
+    <section id="s02" class="guide">
+      <div class="guide-head">
+        <div class="chip">02</div>
+        <div class="titles">
+          <h2 data-i18n="s2-h2">Connect to Telegram</h2>
+          <p class="dek" data-i18n="s2-dek">Wire your bot into Telegram so you can talk to Hermes from your phone.</p>
+          <div class="meta" data-i18n="s2-meta">11 steps · <span class="tag">uses: Telegram, BotFather</span></div>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step"><span class="marker">1</span><div class="step-body" data-i18n="s2-step1"><h4>Install Telegram</h4><p>On both your phone and desktop, so you can reach your bot from either.</p></div></div>
+        <div class="step"><span class="marker">2</span><div class="step-body" data-i18n="s2-step2"><h4>Open a chat with BotFather</h4><p>Telegram's official account for creating bots.</p></div></div>
+        <div class="step"><span class="marker">3</span><div class="step-body" data-i18n="s2-step3"><h4>Create your bot</h4><p>Send <code>/newbot</code>, give it a display name, then a username ending in "bot" — try a few variations if your first pick is taken.</p></div></div>
+        <div class="step"><span class="marker">4</span><div class="step-body" data-i18n="s2-step4"><h4>Save the bot token</h4><p>BotFather hands you a token right after creation. Copy it somewhere safe.</p></div></div>
+        <div class="step"><span class="marker">5</span><div class="step-body" data-i18n="s2-step5"><h4>Paste the token into Hermes</h4><p>Drop it into the Telegram bot token field and save changes.</p></div></div>
+        <div class="step"><span class="marker">6</span><div class="step-body" data-i18n="s2-step6"><h4>Add a profile picture <em>(optional)</em></h4><p>Generate one with an image model and upload it through the link BotFather gave you — it makes the bot feel a little less like a blank account.</p></div></div>
+        <div class="step"><span class="marker">7</span><div class="step-body" data-i18n="s2-step7"><h4>Get your Telegram user ID</h4><p>Message <strong>userinfobot</strong> — it replies with your personal ID number.</p></div></div>
+        <div class="step"><span class="marker">8</span><div class="step-body" data-i18n="s2-step8"><h4>Paste your user ID into Hermes</h4><p>Into the allowed user ID field, then save again.</p></div></div>
+        <div class="step"><span class="marker">9</span><div class="step-body" data-i18n="s2-step9"><h4>Restart the gateway</h4><p>Open the system panel in the desktop app and restart it so both new values take effect.</p></div></div>
+        <div class="step"><span class="marker">10</span><div class="step-body" data-i18n="s2-step10"><h4>Send a test message</h4><p>Message your bot in Telegram — it should reply now.</p></div></div>
+        <div class="step"><span class="marker">11</span><div class="step-body" data-i18n="s2-step11"><h4>Set this chat as home</h4><p>Confirm it when prompted, so routines and cron jobs know where to send updates by default.</p></div></div>
+      </div>
+    </section>
+
+    <!-- 03 PERSONALIZE & TROUBLESHOOT -->
+    <section id="s03" class="guide">
+      <div class="guide-head">
+        <div class="chip">03</div>
+        <div class="titles">
+          <h2 data-i18n="s3-h2">Personalize &amp; troubleshoot</h2>
+          <p class="dek" data-i18n="s3-dek">Teach Hermes who you are, give it a personality, and know the fix when something breaks.</p>
+          <div class="meta" data-i18n="s3-meta">3 parts · <span class="tag">uses: terminal</span></div>
+        </div>
+      </div>
+
+      <div class="block-title" data-i18n="s3-bt1">Give it your context</div>
+      <div class="steps">
+        <div class="step"><span class="marker">1</span><div class="step-body" data-i18n="s3-stepa1"><h4>Ask Hermes to interview you</h4><p>Try: "ask me five questions to get to know me." Answer with your name, what you want help with, and how you like responses delivered.</p></div></div>
+        <div class="step"><span class="marker">2</span><div class="step-body" data-i18n="s3-stepa2"><h4>Check it saved correctly</h4><p>Ask Hermes to open <strong>user.md</strong> to confirm — you can also edit that file directly in any text editor.</p></div></div>
+      </div>
+
+      <div class="block-title" data-i18n="s3-bt2">Give it a personality</div>
+      <div class="steps">
+        <div class="step"><span class="marker">1</span><div class="step-body" data-i18n="s3-stepb1"><h4>Open soul.md</h4><p>This file controls tone, boundaries, and how human the agent sounds. It starts empty.</p></div></div>
+        <div class="step"><span class="marker">2</span><div class="step-body" data-i18n="s3-stepb2"><h4>Write or paste a personality brief</h4><p>Core traits, what it should never do, how it should earn your trust — then ask Hermes to update the file to match.</p></div></div>
+      </div>
+
+      <div class="block-title" data-i18n="s3-bt3">If something breaks</div>
+      <div class="terminal">
+        <span class="tag" data-i18n="lbl-terminal">terminal</span>
+        <code>hermes doctor --fix</code>
+      </div>
+      <p class="dek" data-i18n="s3-dek1" style="margin-bottom:0;">Runs a comprehensive check and fixes most common issues automatically. Works on Mac and Windows.</p>
+      <div class="terminal">
+        <span class="tag" data-i18n="lbl-terminal">terminal</span>
+        <code>hermes gateway restart</code>
+      </div>
+      <p class="dek" data-i18n="s3-dek2" style="margin-bottom:0;">Use this specifically for Telegram or connection trouble.</p>
+      <div class="callout" data-i18n="s3-callout">Still stuck? Point a coding tool — Codex or Claude Code — at your Hermes folder and ask it to find and fix the issue.</div>
+    </section>
+
+    <!-- 04 VOICE -->
+    <section id="s04" class="guide">
+      <div class="guide-head">
+        <div class="chip">04</div>
+        <div class="titles">
+          <h2 data-i18n="s4-h2">Voice replies</h2>
+          <p class="dek" data-i18n="s4-dek">Talk to Hermes out loud and get spoken replies back.</p>
+          <div class="meta" data-i18n="s4-meta">4 steps · <span class="tag">uses: Telegram</span></div>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step"><span class="marker">1</span><div class="step-body" data-i18n="s4-step1"><h4>Open your bot's Telegram chat</h4><p>The same chat you've already been using.</p></div></div>
+        <div class="step"><span class="marker">2</span><div class="step-body" data-i18n="s4-step2"><h4>Ask it to turn on voice replies</h4><p>That's the whole instruction — the voice skill is already built in.</p></div></div>
+        <div class="step"><span class="marker">3</span><div class="step-body" data-i18n="s4-step3"><h4>Approve any permission prompts</h4><p>Choose "always allow" so it doesn't ask again. If a prompt looks unfamiliar, paste it into another AI tool and ask what it covers before approving.</p></div></div>
+        <div class="step"><span class="marker">4</span><div class="step-body" data-i18n="s4-step4"><h4>Test it</h4><p>Send a voice message and confirm Hermes replies in kind.</p></div></div>
+      </div>
+
+      <div class="block-title" data-i18n="s4-bt">Fine-tune it</div>
+      <div class="callout" data-i18n="s4-callout">
+        Hundreds of voices are available — ask Hermes to list them if you'd like a different accent or tone.<br><br>
+        <strong>Turn off streaming</strong> if you'd rather see full replies at once instead of word-by-word.<br><br>
+        <strong>Hide system messages</strong> so replies read more like a person, less like a log.<br><br>
+        Say <strong>"only reply by voice until I say otherwise"</strong> before heading out, then <strong>"switch back to text"</strong> once you're back at a screen.
+      </div>
+    </section>
+
+    <!-- 05 WORKSPACE -->
+    <section id="s05" class="guide">
+      <div class="guide-head">
+        <div class="chip">05</div>
+        <div class="titles">
+          <h2 data-i18n="s5-h2">Google Workspace</h2>
+          <p class="dek" data-i18n="s5-dek">Connect Gmail, Calendar, Drive, Docs, and Sheets — the integration that does the most work.</p>
+          <div class="meta" data-i18n="s5-meta">11 steps · <span class="tag">uses: Google Cloud Console</span></div>
+        </div>
+      </div>
+
+      <div class="callout safety" data-i18n="s5-safety">
+        <strong>Worth doing before you start:</strong> consider a separate Gmail account with read-only mail and calendar access, and write permission limited to specific Drive files. Hermes stays useful without having the run of your whole account.
+      </div>
+
+      <div class="block-title" data-i18n="s5-bt1">Set up the Cloud project</div>
+      <div class="steps">
+        <div class="step"><span class="marker">1</span><div class="step-body" data-i18n="s5-step1"><h4>Open Google Cloud Console</h4><p>Search for it and navigate there — the interface is dense, but you'll only need a few screens.</p></div></div>
+        <div class="step"><span class="marker">2</span><div class="step-body" data-i18n="s5-step2"><h4>Create a new project</h4><p>Any name works. This project is the app that will request access on Hermes's behalf.</p></div></div>
+        <div class="step"><span class="marker">3</span><div class="step-body" data-i18n="s5-step3"><h4>Enable the APIs you need</h4><p>Gmail, Calendar, Drive, Docs, and Sheets — search each one and hit "Enable API," one by one.</p></div></div>
+        <div class="step"><span class="marker">4</span><div class="step-body" data-i18n="s5-step4"><h4>Set up the OAuth consent screen</h4><p>Name the app, add your email as support and contact, and set audience to <strong>External</strong> — you're only authorizing yourself.</p></div></div>
+        <div class="step"><span class="marker">5</span><div class="step-body" data-i18n="s5-step5"><h4>Create an OAuth client</h4><p>Application type: <strong>Desktop app</strong>. Then download the JSON credentials file.</p></div></div>
+        <div class="step"><span class="marker">6</span><div class="step-body" data-i18n="s5-step6"><h4>Add yourself as a test user</h4><p>Under the Audience tab, add the Google account you'll be connecting.</p></div></div>
+      </div>
+
+      <div class="block-title" data-i18n="s5-bt2">Authenticate</div>
+      <div class="steps">
+        <div class="step"><span class="marker">7</span><div class="step-body" data-i18n="s5-step7"><h4>Send the JSON to Hermes</h4><p>Drag the file into the desktop app and say you're setting up Google Workspace — answer its follow-up questions.</p></div></div>
+        <div class="step"><span class="marker">8</span><div class="step-body" data-i18n="s5-step8"><h4>Open the authentication link it generates</h4><p>Sign in with the account you want connected, and click through the "unverified app" warning — expected, since you built the app yourself.</p></div></div>
+        <div class="step"><span class="marker">9</span><div class="step-body" data-i18n="s5-step9"><h4>Grant the permissions</h4><p>Choose what to allow, or grant everything for the full setup.</p></div></div>
+        <div class="step"><span class="marker">10</span><div class="step-body" data-i18n="s5-step10"><h4>Copy the redirect URL back to Hermes</h4><p>After granting access you'll land on a page that looks broken — copy that address-bar URL and paste it back into the chat to finish.</p></div></div>
+      </div>
+
+      <div class="block-title" data-i18n="s5-bt3">Try it</div>
+      <div class="steps">
+        <div class="step"><span class="marker">11</span><div class="step-body" data-i18n="s5-step11"><h4>Test a few requests</h4><p>Summarize your inbox, schedule a meeting, or ask it to update a Doc or Sheet. If formatting comes out wrong, just ask Hermes to match the formatting already used elsewhere in the document.</p></div></div>
+      </div>
+    </section>
+
+    <!-- 06 CRON JOBS -->
+    <section id="s06" class="guide">
+      <div class="guide-head">
+        <div class="chip">06</div>
+        <div class="titles">
+          <h2 data-i18n="s6-h2">Proactive routines</h2>
+          <p class="dek" data-i18n="s6-dek">Turn any repeatable task into something Hermes does on schedule, without being asked.</p>
+          <div class="meta" data-i18n="s6-meta">3-step loop · <span class="tag">uses: any connected tool</span></div>
+        </div>
+      </div>
+
+      <div class="loop">
+        <span class="pill" data-i18n="s6-pill1">Build the skill</span><span class="arrow">→</span>
+        <span class="pill" data-i18n="s6-pill2">Test the output</span><span class="arrow">→</span>
+        <span class="pill" data-i18n="s6-pill3">Schedule it</span>
+      </div>
+
+      <div class="routine-grid">
+        <div class="routine-card" data-i18n="s6-card1">
+          <h5>Weekend planner</h5>
+          <p>The simplest one — no integrations needed, just web search.</p>
+          <ol>
+            <li>Describe the routine: activities near you, within a set driving distance, matching your kids' ages.</li>
+            <li>Ask Hermes to build it as a skill, then run it once to check the results.</li>
+            <li>Once the output looks right, ask it to schedule the cron job — e.g. "send me this every Friday at 8 a.m."</li>
+            <li><em>Optional:</em> ask it to email the results instead of just messaging them, once Workspace is connected.</li>
+          </ol>
+        </div>
+        <div class="routine-card" data-i18n="s6-card2">
+          <h5>Morning briefing</h5>
+          <p>Pulls from Calendar, Gmail, and notes. Ask for the top three things to act on, upcoming meetings, and any email threads waiting on a reply — and tell it to keep the briefing short.</p>
+        </div>
+        <div class="routine-card" data-i18n="s6-card3">
+          <h5>Business review</h5>
+          <p>Combines several tools at once — Workspace for delivery, Mercury for income and expenses, YouTube and Substack for performance stats, Granola for meeting notes. Same loop applies: build it, test it, schedule it.</p>
+        </div>
+        <div class="routine-card" data-i18n="s6-card4">
+          <h5>Health review</h5>
+          <p>A weekly note on weight and workout consistency, pulled from a connected source like Withings or Apple Health — or your own fitness app, if it exposes the data.</p>
+        </div>
+      </div>
+
+      <p class="closing-line" data-i18n="s6-closing">The pattern's always the same — describe it, test it, schedule it. The only ceiling is which tools you've connected.</p>
+    </section>
+
+    <!-- 07 RENDER & PUBLISH -->
+    <section id="s07" class="guide">
+      <div class="guide-head">
+        <div class="chip">07</div>
+        <div class="titles">
+          <h2 data-i18n="s7-h2">Render &amp; publish: Manim → YouTube</h2>
+          <p class="dek" data-i18n="s7-dek">Turn a script into a narrated animation and push it straight to YouTube.</p>
+          <div class="meta" data-i18n="s7-meta">5 parts · <span class="tag">uses: terminal, Google Cloud Console</span></div>
+        </div>
+      </div>
+
+      <div class="body-copy">
+        <p data-i18n="s7-intro">This one runs independently of Hermes, straight from your terminal — useful on its own, or as the rendering half of a pipeline Hermes kicks off for you.</p>
+      </div>
+
+      <div class="block-title" data-i18n="s7-bt1">Install Manim</div>
+      <div class="steps">
+        <div class="step"><span class="marker">1</span><div class="step-body">
+          <h4 data-i18n="s7-step1h">Install system dependencies</h4>
+          <div class="terminal"><pre><code>sudo apt-get update
+sudo apt-get install -y texlive-base texlive-latex-extra texlive-fonts-extra \
+  cm-super libcairo2-dev libpango1.0-dev pkg-config python3-dev</code></pre></div>
+        </div></div>
+        <div class="step"><span class="marker">2</span><div class="step-body">
+          <h4 data-i18n="s7-step2h">Set up the project</h4>
+          <div class="terminal"><pre><code>mkdir -p ~/manim-python-explainer
+cd ~/manim-python-explainer
+python3 -m venv venv
+source venv/bin/activate</code></pre></div>
+        </div></div>
+        <div class="step"><span class="marker">3</span><div class="step-body">
+          <h4 data-i18n="s7-step3h">Install Manim</h4>
+          <div class="terminal"><pre><code>pip install manim</code></pre></div>
+        </div></div>
+      </div>
+
+      <p class="dek" style="margin-top:24px;"><strong style="color:var(--text);" data-i18n="s7-lbl1">Render a script:</strong></p>
+      <div class="terminal"><pre><code>manim -qm script.py SceneName     # 720p30 (draft)
+manim -qh script.py SceneName     # 1080p60 (production)</code></pre></div>
+
+      <p class="dek" style="margin-top:18px;"><strong style="color:var(--text);" data-i18n="s7-lbl2">Add narration:</strong></p>
+      <div class="terminal"><pre><code>pip install edge-tts
+edge-tts --text "your narration" --voice en-US-JennyNeural --write-media audio.mp3</code></pre></div>
+
+      <p class="dek" style="margin-top:18px;"><strong style="color:var(--text);" data-i18n="s7-lbl3">Sync audio to video:</strong></p>
+      <div class="terminal"><pre><code>ffmpeg -i audio.mp3 -filter:a "atempo=1.24" -vn sped.mp3
+ffmpeg -i video.mp4 -i sped.mp3 -c:v copy -c:a aac -shortest final.mp4</code></pre></div>
+
+      <div class="block-title" data-i18n="s7-bt2">Set up the YouTube API</div>
+      <div class="steps">
+        <div class="step"><span class="marker">1</span><div class="step-body" data-i18n="s7-yt1">
+          <h4>Create a project</h4>
+          <p>Go to <a class="inline-link" href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a>, open the project dropdown → New Project → name it <code>youtube-uploader</code> → Create, then select it.</p>
+        </div></div>
+        <div class="step"><span class="marker">2</span><div class="step-body" data-i18n="s7-yt2">
+          <h4>Enable the API</h4>
+          <p>Go to the <a class="inline-link" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API page</a> and click Enable.</p>
+        </div></div>
+        <div class="step"><span class="marker">3</span><div class="step-body" data-i18n="s7-yt3">
+          <h4>Set up the OAuth consent screen</h4>
+          <p>Go to the <a class="inline-link" href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">consent screen page</a>. User type: External → Create. Fill in app name ("YouTube Uploader"), support email, and developer contact email. Save and continue — you can skip the Scopes and Test Users pages here — then back to the dashboard.</p>
+        </div></div>
+        <div class="step"><span class="marker">4</span><div class="step-body" data-i18n="s7-yt4">
+          <h4>Add yourself as a test user</h4>
+          <p>On the same consent screen, open the Audience tab, scroll to Test users, click Add Users, and add your own Gmail address.</p>
+          <div class="callout" data-i18n="s7-yt4-callout">Skip this step and you'll hit <strong>Error 403: access_denied</strong> the first time you authenticate.</div>
+        </div></div>
+        <div class="step"><span class="marker">5</span><div class="step-body" data-i18n="s7-yt5">
+          <h4>Create credentials</h4>
+          <p>Go to the <a class="inline-link" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">credentials page</a>, click + Create Credentials → OAuth client ID. Application type: Desktop app, name it "Hermes Uploader", and create.</p>
+        </div></div>
+        <div class="step"><span class="marker">6</span><div class="step-body">
+          <h4 data-i18n="s7-yt6h">Get your client secret</h4>
+          <p data-i18n="s7-yt6p">If the Download JSON button doesn't work, click the client name in the credentials list and copy the Client ID and Client Secret manually. Create <code>~/youtube-oauth.json</code> with them:</p>
+          <div class="terminal"><pre><code>{"installed":{"client_id":"YOUR_CLIENT_ID","project_id":"youtube-uploader","auth_uri":"https://accounts.google.com/o/oauth2/auth","token_uri":"https://oauth2.googleapis.com/token","auth_provider_x509_cert_url":"https://www.googleapis.com/oauth2/v1/certs","client_secret":"YOUR_SECRET","redirect_uris":["http://localhost"]}}</code></pre></div>
+        </div></div>
+      </div>
+
+      <div class="block-title" data-i18n="s7-bt3">Build the upload script</div>
+      <div class="terminal"><pre><code>cd ~/manim-python-explainer
+source venv/bin/activate
+pip install google-auth-oauthlib google-api-python-client</code></pre></div>
+      <p class="dek" style="margin-top:14px;" data-i18n="s7-create-file">Then create <strong style="color:var(--text);">yt_upload.py</strong>:</p>
+      <div class="terminal"><pre><code>#!/home/ubuntu/manim-python-explainer/venv/bin/python3
+import argparse, os, pickle, sys
+from google.auth.transport.requests import Request
+from google_auth_oauthlib.flow import InstalledAppFlow
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+
+SCOPES = ["https://www.googleapis.com/auth/youtube"]
+TOKEN_FILE = os.path.expanduser("~/.youtube-token.pkl")
+CLIENT_SECRET = os.path.expanduser("~/youtube-oauth.json")
+
+def get_authenticated_service():
+    credentials = None
+    if os.path.exists(TOKEN_FILE):
+        with open(TOKEN_FILE, "rb") as f:
+            credentials = pickle.load(f)
+    if credentials and credentials.expired and credentials.refresh_token:
+        credentials.refresh(Request())
+    if not credentials or not credentials.valid:
+        flow = InstalledAppFlow.from_client_secrets_file(CLIENT_SECRET, SCOPES)
+        credentials = flow.run_console()
+        with open(TOKEN_FILE, "wb") as f:
+            pickle.dump(credentials, f)
+    return build("youtube", "v3", credentials=credentials)
+
+def upload(youtube, path, title, desc="", tags=None):
+    media = MediaFileUpload(path, chunksize=-1, resumable=True)
+    body = {
+        "snippet": {"title": title, "description": desc, "tags": tags or [], "categoryId": "27"},
+        "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
+    }
+    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    response = None
+    while response is None:
+        status, response = request.next_chunk()
+        if status:
+            print(f"  Progress: {int(status.progress() * 100)}%")
+    print(f"Uploaded! https://youtu.be/{response['id']}")
+    return response["id"]
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("video")
+    parser.add_argument("--title", required=True)
+    parser.add_argument("--description", default="")
+    parser.add_argument("--tags", default="")
+    args = parser.parse_args()
+    youtube = get_authenticated_service()
+    tags = [t.strip() for t in args.tags.split(",") if t.strip()]
+    upload(youtube, args.video, args.title, args.description, tags)</code></pre></div>
+      <div class="callout" data-i18n="s7-fix-callout">One correction from the raw notes: that last guard needs real double underscores on both sides — <code>if __name__ == "__main__":</code> — they're easy to lose when code passes through markdown or chat formatting.</div>
+
+      <div class="block-title" data-i18n="s7-bt4">Authenticate once</div>
+      <div class="terminal"><pre><code>python3 yt_upload.py test.mp4 --title "Test"</code></pre></div>
+      <p class="dek" style="margin-top:14px;" data-i18n="s7-auth-p">It prints a URL — visit it, authorize, and paste the code back. The token is saved, so this only happens once.</p>
+
+      <div class="block-title" data-i18n="s7-bt5">Render &amp; upload</div>
+      <div class="terminal"><pre><code>manim -qm script.py MyScene
+python3 yt_upload.py media/videos/script/720p30/MyScene.mp4 \
+  --title "My Video Title" \
+  --description "Description here" \
+  --tags "python,manim,educational"</code></pre></div>
+
+      <div class="block-title" data-i18n="s7-bt6">Known gotchas</div>
+      <table class="gotcha-table">
+        <tr><th data-i18n="s7-th1">Problem</th><th data-i18n="s7-th2">Fix</th></tr>
+        <tr><td>Error 403: access_denied</td><td data-i18n="s7-fix1">Add your Gmail as a test user in the OAuth consent screen.</td></tr>
+        <tr><td>Download JSON button broken</td><td data-i18n="s7-fix2">Manually copy the Client ID and Secret, then create the JSON file yourself.</td></tr>
+        <tr><td>atempo filter error</td><td data-i18n="s7-fix3">Audio speed must stay between 0.5x and 2.0x — make the TTS text longer or shorter to fit.</td></tr>
+        <tr><td>"Menlo font not found"</td><td data-i18n="s7-fix4">Use "DejaVu Sans Mono" instead on Linux.</td></tr>
+      </table>
+    </section>
+
+    <!-- 08 CAPABILITY INDEX -->
+    <section id="s08" class="guide">
+      <div class="guide-head">
+        <div class="chip">08</div>
+        <div class="titles">
+          <h2 data-i18n="s8-h2">The capability index</h2>
+          <p class="dek" data-i18n="s8-dek">A reference list of what people actually wire Hermes to handle, browsable by category.</p>
+          <div class="meta" data-i18n="s8-meta">11 categories · 125 examples · <span class="tag">uses: whatever you've connected</span></div>
+        </div>
+      </div>
+
+      <div class="body-copy">
+        <p data-i18n="s8-intro">None of these need to be copied word for word. Say the shape of the request in your own voice, point it at your own accounts and files, and let Hermes ask follow-up questions if it needs more detail.</p>
+      </div>
+
+      <div class="idea-card">
+        <div class="idea-card-head"><h5 data-i18n="s8-cat1">Web &amp; Browser Automation</h5><span class="idea-count">15</span></div>
+        <ul class="idea-list" data-i18n="s8-list1">
+          <li>Scrape competitor pricing from retail sites daily.</li>
+          <li>Monitor real estate listings for new properties.</li>
+          <li>Extract tabular data from a protected website dashboard.</li>
+          <li>Check flight prices and alert you on price drops.</li>
+          <li>Automate clicking through a multi-step web form.</li>
+          <li>Download daily invoices from a billing portal.</li>
+          <li>Take automated screenshots of specific URLs daily.</li>
+          <li>Extract all external links from a target domain.</li>
+          <li>Pull trending GitHub repositories into a structured list.</li>
+          <li>Scrape job boards for specific keywords.</li>
+          <li>Monitor an RSS feed and summarize new posts.</li>
+          <li>Check a webpage for visual layout changes.</li>
+          <li>Bypass simple cookie consent popups to extract text.</li>
+          <li>Scrape and clean reviews from an e-commerce product.</li>
+          <li>Convert a messy HTML table into a clean CSV file.</li>
+        </ul>
+      </div>
+
+      <div class="idea-card">
+        <div class="idea-card-head"><h5 data-i18n="s8-cat2">Coding &amp; Development</h5><span class="idea-count">15</span></div>
+        <ul class="idea-list" data-i18n="s8-list2">
+          <li>Write a Python script to batch rename image files.</li>
+          <li>Debug a React component rendering error.</li>
+          <li>Refactor legacy JavaScript into TypeScript.</li>
+          <li>Generate a Dockerfile for a Node.js application.</li>
+          <li>Write unit tests for a specific Python function.</li>
+          <li>Execute a Python script securely inside a Docker container.</li>
+          <li>Convert a JSON dataset into a visual chart.</li>
+          <li>Scaffold a basic Express.js backend.</li>
+          <li>Optimize a slow SQL query for better performance.</li>
+          <li>Format messy code files using Prettier.</li>
+          <li>Search StackOverflow for an exact error log match.</li>
+          <li>Translate a Bash automation script into Python.</li>
+          <li>Generate boilerplate for a new Next.js route.</li>
+          <li>Write a script to compress images to WebP format.</li>
+          <li>Parse an NGINX access log to find 404 errors.</li>
+        </ul>
+      </div>
+
+      <div class="idea-card">
+        <div class="idea-card-head"><h5 data-i18n="s8-cat3">Server &amp; System Administration</h5><span class="idea-count">15</span></div>
+        <ul class="idea-list" data-i18n="s8-list3">
+          <li>Connect via SSH to restart a crashed background service.</li>
+          <li>Delete log files older than 30 days from a server.</li>
+          <li>Back up a local directory to a remote cloud server.</li>
+          <li>Check CPU and RAM usage and alert on spikes.</li>
+          <li>Install and configure Tailscale on a VPS autonomously.</li>
+          <li>Sync local files to a remote NAS via rsync.</li>
+          <li>Block a specific malicious IP address in iptables.</li>
+          <li>Renew an expiring SSL certificate via Certbot.</li>
+          <li>Search for duplicate files across a hard drive.</li>
+          <li>Check available disk space on multiple partitions.</li>
+          <li>Automatically update server packages on weekends.</li>
+          <li>Zip a project folder and password-protect the archive.</li>
+          <li>Deploy a compiled application to a staging server.</li>
+          <li>Monitor a background process and restart it if it dies.</li>
+          <li>Tail a production log file looking for a specific error.</li>
+        </ul>
+      </div>
+
+      <div class="idea-card">
+        <div class="idea-card-head"><h5 data-i18n="s8-cat4">GitHub &amp; Version Control</h5><span class="idea-count">10</span></div>
+        <ul class="idea-list" data-i18n="s8-list4">
+          <li>Read an open GitHub issue and draft the code fix.</li>
+          <li>Review a pending pull request for security flaws.</li>
+          <li>Clone a repository and summarize its architecture.</li>
+          <li>Automatically merge passing PRs from Dependabot.</li>
+          <li>Generate a detailed CHANGELOG from commit history.</li>
+          <li>Push local file changes to a new Git branch.</li>
+          <li>Resolve simple Git merge conflicts autonomously.</li>
+          <li>Search a repository's history for when a bug was introduced.</li>
+          <li>Lint an entire repository before allowing a commit.</li>
+          <li>Tag a new release and draft the release notes.</li>
+        </ul>
+      </div>
+
+      <div class="idea-card">
+        <div class="idea-card-head"><h5 data-i18n="s8-cat5">Personal Memory &amp; Recall</h5><span class="idea-count">10</span></div>
+        <ul class="idea-list" data-i18n="s8-list5">
+          <li>Recall a specific URL shared in chat three weeks ago.</li>
+          <li>Summarize your working style based on past sessions.</li>
+          <li>Remember formatting preferences for generated Markdown files.</li>
+          <li>Find an old project idea mentioned in passing months ago.</li>
+          <li>Remind you of the specific tools used on a past project.</li>
+          <li>Generate a profile of your coding and debugging habits.</li>
+          <li>Search past conversations for a specific API key or token.</li>
+          <li>Update a personal bio based on recent completed tasks.</li>
+          <li>Recall the exact steps used to solve a bug last month.</li>
+          <li>Draft an email using your exact personal tone of voice.</li>
+        </ul>
+      </div>
+
+      <div class="idea-card">
+        <div class="idea-card-head"><h5 data-i18n="s8-cat6">Messaging &amp; Communications</h5><span class="idea-count">10</span></div>
+        <ul class="idea-list" data-i18n="s8-list6">
+          <li>Forward critical Discord server alerts to Telegram.</li>
+          <li>Summarize a busy Slack channel overnight into a brief.</li>
+          <li>Auto-reply to specific WhatsApp messages while you are busy.</li>
+          <li>Route personal and work messages to separate agent profiles.</li>
+          <li>Send a daily morning greeting with a weather update via SMS.</li>
+          <li>Read a Teams thread and extract action items for a to-do list.</li>
+          <li>Notify a Discord channel when a background server restarts.</li>
+          <li>Translate incoming Slack messages to English automatically.</li>
+          <li>Draft an email reply based on context from a Slack conversation.</li>
+          <li>Send an urgent ping via Signal if a critical server drops.</li>
+        </ul>
+      </div>
+
+      <div class="idea-card">
+        <div class="idea-card-head"><h5 data-i18n="s8-cat7">Document &amp; Content Processing</h5><span class="idea-count">10</span></div>
+        <ul class="idea-list" data-i18n="s8-list7">
+          <li>Summarize a 50-page PDF into a one-page executive brief.</li>
+          <li>Extract all email addresses from a messy document.</li>
+          <li>Generate a structured outline from a YouTube video transcript.</li>
+          <li>Convert raw meeting notes into formatted Jira tickets.</li>
+          <li>Translate a markdown file from English to Spanish.</li>
+          <li>Spell-check and format a raw text dump.</li>
+          <li>Turn a bulleted list of facts into a cohesive blog post draft.</li>
+          <li>Extract the main arguments from an academic research paper.</li>
+          <li>Convert an Excel spreadsheet into Markdown tables.</li>
+          <li>Transcribe an audio memo into a structured to-do list.</li>
+        </ul>
+      </div>
+
+      <div class="idea-card">
+        <div class="idea-card-head"><h5 data-i18n="s8-cat8">Multi-Agent Orchestration</h5><span class="idea-count">10</span></div>
+        <ul class="idea-list" data-i18n="s8-list8">
+          <li>Spawn a researcher subagent to gather web data.</li>
+          <li>Pass gathered data to a coder subagent to build a script.</li>
+          <li>Use a reviewer subagent to check the coder's work.</li>
+          <li>Assign tasks automatically via an internal Kanban board.</li>
+          <li>Recover a failed subagent task and reassign it to another.</li>
+          <li>Run three data-scraping subagents in parallel.</li>
+          <li>Coordinate task handoffs between specialized agent profiles.</li>
+          <li>Auto-approve simple subagent command execution requests.</li>
+          <li>Run a personal and work agent simultaneously on the same machine.</li>
+          <li>Clear a subagent workspace once its specific task is done.</li>
+        </ul>
+      </div>
+
+      <div class="idea-card">
+        <div class="idea-card-head"><h5 data-i18n="s8-cat9">Scheduling &amp; Daily Automation</h5><span class="idea-count">10</span></div>
+        <ul class="idea-list" data-i18n="s8-list9">
+          <li>Send a daily morning briefing to your phone at 8:00 AM.</li>
+          <li>Run a weekly local backup script every Sunday night.</li>
+          <li>Check a bank API for new transactions daily.</li>
+          <li>Monitor an uptime endpoint every 5 minutes.</li>
+          <li>Email a weekly project status report automatically on Fridays.</li>
+          <li>Clean out the local Downloads folder every month.</li>
+          <li>Ping a health check URL hourly to ensure uptime.</li>
+          <li>Fetch daily weather and schedule an alert if it rains.</li>
+          <li>Compile a daily industry news digest at 7:00 AM.</li>
+          <li>Run an end-of-day summary of all completed background tasks.</li>
+        </ul>
+      </div>
+
+      <div class="idea-card">
+        <div class="idea-card-head"><h5 data-i18n="s8-cat10">API &amp; External Integrations</h5><span class="idea-count">10</span></div>
+        <ul class="idea-list" data-i18n="s8-list10">
+          <li>Connect to Stripe to pull monthly revenue.</li>
+          <li>Add a new row to a Notion database autonomously.</li>
+          <li>Query a PostgreSQL database for active user counts.</li>
+          <li>Upload a processed file to an AWS S3 bucket.</li>
+          <li>Retrieve an environment secret from AWS Secrets Manager.</li>
+          <li>Create a new event schedule in Google Calendar.</li>
+          <li>Fetch recent bug issues directly from Jira.</li>
+          <li>Post an automated project update to X (Twitter).</li>
+          <li>Trigger a specific webhook in Make or Zapier.</li>
+          <li>Read and format data from an internal company API.</li>
+        </ul>
+      </div>
+
+      <div class="idea-card">
+        <div class="idea-card-head"><h5 data-i18n="s8-cat11">Autonomous Learning &amp; Skill Creation</h5><span class="idea-count">10</span></div>
+        <ul class="idea-list" data-i18n="s8-list11">
+          <li>Save a successfully completed workflow as a reusable skill.</li>
+          <li>Refine an existing skill after finding a faster execution path.</li>
+          <li>Audit the agent skill library to remove redundant steps.</li>
+          <li>Auto-generate a reusable playbook from a one-off task.</li>
+          <li>Execute a previously learned deployment skill on a new server.</li>
+          <li>Improve error handling inside a saved Python automation skill.</li>
+          <li>Share a generated workflow skill with the community hub.</li>
+          <li>Apply a past data-cleaning skill to a completely new dataset.</li>
+          <li>Automatically document a newly created agent skill.</li>
+          <li>Use a past troubleshooting skill to fix a recurring system error.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="sitefooter" data-i18n="footer">
+  <strong>End of manual.</strong> Steps follow one specific Hermes walkthrough — your version's menus may differ slightly. Adjust as needed, and once the basics are wired in, the best next moves are whatever repeating tasks are eating your week.
+</footer>
+
+<script>
+  // scroll progress
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    document.getElementById('progressBar').style.width = (scrolled || 0) + '%';
+  });
+
+  // patch panel nav state
+  const order = ['s01','s02','s03','s04','s05','s06','s07','s08'];
+  const jacks = {};
+  order.forEach(id => jacks[id] = document.querySelector('.jack[data-target="' + id + '"]'));
+
+  function setState(currentIndex){
+    order.forEach((id, i) => {
+      const el = jacks[id];
+      if(!el) return;
+      el.classList.remove('active','done','pending');
+      if(i < currentIndex) el.classList.add('done');
+      else if(i === currentIndex) el.classList.add('active');
+      else el.classList.add('pending');
+    });
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        const idx = order.indexOf(entry.target.id);
+        if(idx > -1) setState(idx);
+      }
+    });
+  }, { rootMargin: '-15% 0px -65% 0px', threshold: 0 });
+
+  order.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) observer.observe(el);
+  });
+
+  setState(0);
+
+  // ---------- i18n ----------
+  const originalContent = {};
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if(!(key in originalContent)) originalContent[key] = el.innerHTML;
+  });
+
+  const zh = {
+    'topbar-sub': `／配置手册`,
+    'hero-eyebrow': `个人自动化 · 实战指南`,
+    'hero-h1': `打造你自己的 AI <em>专属幕僚长</em>。`,
+    'hero-subhead': `Hermes 就活在你日常使用的那些应用里，能在对话之间记住上下文，一旦接通之后甚至不用你开口也会主动帮你做事。这份手册按照实际需要的顺序，讲清楚从安装到自动化的六个连接环节。`,
+    'hero-caption': `六个连接 —— 一次接通一个`,
+    'hero-scroll': `↓ 从安装开始`,
+    'nav-01': `安装`,
+    'nav-02': `Telegram`,
+    'nav-03': `个性化`,
+    'nav-04': `语音`,
+    'nav-05': `Workspace`,
+    'nav-06': `定时任务`,
+    'nav-07': `发布`,
+    'nav-08': `能力清单`,
+
+    's1-h2': `安装并连接模型`,
+    's1-dek': `选择一台设备，安装应用，再选定驱动你的智能体的模型。`,
+    's1-meta': `6 个步骤 · <span class="tag">需要：桌面应用</span>`,
+    's1-card1': `<h5>Mac Mini</h5><p>全天候保持开机。给它一个独立的用户账号和 Gmail 地址，这样你能精确控制它能碰到什么。</p>`,
+    's1-card2': `<h5>你的笔记本电脑</h5><p>日常使用没问题，但笔记本一旦休眠或合盖，Hermes 就会离线。</p>`,
+    's1-card3': `<h5>云端 VPS</h5><p>大约每月 5–10 美元，全天在线，但搭建和维护都要靠自己。</p>`,
+    's1-step1': `<h4>选择你的硬件</h4><p>权衡上面这些取舍，决定 Hermes 安家在哪里。</p>`,
+    's1-step2': `<h4>下载桌面应用</h4><p>搜索“Hermes desktop app”，下载 macOS 或 Windows 版本。</p>`,
+    's1-step3': `<h4>安装并启动</h4><p>把图标拖进 Applications（或运行 Windows 安装程序），然后打开应用。</p>`,
+    's1-step4': `<h4>连接一个 AI 模型</h4><p>首次设置时关联一个账号。通过 Codex 使用 GPT 系模型，在日常使用中通常能在成本和速率限制之间取得不错的平衡；Claude 的推理能力很出色，但要按 API 计费，对一个全天候运行的智能体来说花费会很快累积。</p>`,
+    's1-step5': `<h4>确认启用的是正确的模型</h4><p>设置过程有时会默认选用和你挑的不一样的模型——记得在模型选择器里再确认一遍，如果想要更快、更详尽的回复，可以打开“high effort”和“fast mode”。</p>`,
+    's1-step6': `<h4>打个招呼</h4><p>在桌面应用里发一条测试消息，确认它会回复，然后再继续往下走。</p>`,
+
+    's2-h2': `接入 Telegram`,
+    's2-dek': `把你的机器人接到 Telegram 上，这样就能用手机和 Hermes 对话。`,
+    's2-meta': `11 个步骤 · <span class="tag">需要：Telegram、BotFather</span>`,
+    's2-step1': `<h4>安装 Telegram</h4><p>手机和电脑都装上，这样无论用哪一端都能找到你的机器人。</p>`,
+    's2-step2': `<h4>打开和 BotFather 的对话</h4><p>这是 Telegram 官方用来创建机器人的账号。</p>`,
+    's2-step3': `<h4>创建你的机器人</h4><p>发送 <code>/newbot</code>，给它起一个显示名称，再起一个以“bot”结尾的用户名——如果第一个被占用了，多试几个变体。</p>`,
+    's2-step4': `<h4>保存机器人的 token</h4><p>创建完成后 BotFather 会直接给你一个 token，把它复制到安全的地方。</p>`,
+    's2-step5': `<h4>把 token 粘贴进 Hermes</h4><p>粘贴到 Telegram bot token 那一栏，然后保存修改。</p>`,
+    's2-step6': `<h4>添加头像 <em>（可选）</em></h4><p>用图像模型生成一张头像，通过 BotFather 给你的链接上传——这样机器人不会显得那么像个空白账号。</p>`,
+    's2-step7': `<h4>获取你的 Telegram 用户 ID</h4><p>给 <strong>userinfobot</strong> 发消息——它会回复你的个人 ID 号。</p>`,
+    's2-step8': `<h4>把用户 ID 粘贴进 Hermes</h4><p>填进“允许的用户 ID”那一栏，再保存一次。</p>`,
+    's2-step9': `<h4>重启 gateway</h4><p>在桌面应用里打开系统面板并重启，让刚填的两项设置生效。</p>`,
+    's2-step10': `<h4>发一条测试消息</h4><p>在 Telegram 里给你的机器人发消息——现在它应该会回复了。</p>`,
+    's2-step11': `<h4>把这个对话设为 home</h4><p>出现提示时确认一下，这样以后的例行任务和定时任务才知道默认把更新发到哪里。</p>`,
+
+    's3-h2': `个性化与故障排查`,
+    's3-dek': `让 Hermes 了解你是谁，给它一个性格，再学会在出问题时怎么修。`,
+    's3-meta': `3 个部分 · <span class="tag">需要：终端</span>`,
+    's3-bt1': `让它了解你的背景`,
+    's3-stepa1': `<h4>让 Hermes 来采访你</h4><p>试试说：“问我五个问题来认识我。”回答时说清楚你的名字、需要它帮什么、以及你希望它怎么回复你。</p>`,
+    's3-stepa2': `<h4>确认保存成功</h4><p>让 Hermes 打开 <strong>user.md</strong> 确认一下——你也可以直接用任意文本编辑器修改这个文件。</p>`,
+    's3-bt2': `给它一个性格`,
+    's3-stepb1': `<h4>打开 soul.md</h4><p>这个文件控制语气、边界，以及这个智能体听起来有多“像人”。一开始它是空的。</p>`,
+    's3-stepb2': `<h4>写下或粘贴一份性格说明</h4><p>核心特质、绝对不能做的事、应该怎么赢得你的信任——写好后让 Hermes 按这份说明更新文件。</p>`,
+    's3-bt3': `如果出了问题`,
+    's3-dek1': `运行一次全面检查，自动修复大多数常见问题。Mac 和 Windows 上都能用。`,
+    's3-dek2': `专门用于修复 Telegram 或连接方面的问题。`,
+    's3-callout': `还是卡住了？把 Codex 或 Claude Code 这类编程工具指向你的 Hermes 文件夹，让它去找问题并修复。`,
+    'lbl-terminal': `终端`,
+
+    's4-h2': `语音回复`,
+    's4-dek': `对着 Hermes 说话，让它用语音回复你。`,
+    's4-meta': `4 个步骤 · <span class="tag">需要：Telegram</span>`,
+    's4-step1': `<h4>打开你机器人的 Telegram 对话</h4><p>就是你一直在用的那个对话。</p>`,
+    's4-step2': `<h4>让它开启语音回复</h4><p>就这么一句指令——语音技能是内置好的。</p>`,
+    's4-step3': `<h4>批准弹出的权限请求</h4><p>选择“always allow”，这样它就不会再问。如果某条权限提示看起来很陌生，先把它粘贴到另一个 AI 工具里问清楚再批准。</p>`,
+    's4-step4': `<h4>测试一下</h4><p>发一条语音消息，确认 Hermes 也用语音回复。</p>`,
+    's4-bt': `微调细节`,
+    's4-callout': `有几百种语音可选——如果想换个口音或音色，让 Hermes 列出来挑一个就行。<br><br>
+        <strong>关闭流式输出</strong>，如果你更想一次性看到完整回复，而不是一个字一个字蹦出来。<br><br>
+        <strong>隐藏系统消息</strong>，让回复读起来更像一个人，而不是一堆日志。<br><br>
+        出门前说一句<strong>“在我说别的之前，只用语音回复”</strong>，回到屏幕前再说<strong>“切回文字”</strong>就行。`,
+
+    's5-h2': `Google Workspace`,
+    's5-dek': `接通 Gmail、Calendar、Drive、Docs 和 Sheets——这是干活最多的一个集成。`,
+    's5-meta': `11 个步骤 · <span class="tag">需要：Google Cloud Console</span>`,
+    's5-safety': `<strong>动手前值得做的事：</strong>考虑用一个独立的 Gmail 账号，只给邮件和日历只读权限，写入权限则只开放给指定的 Drive 文件。这样 Hermes 依然好用，又不会拿到你整个账号的控制权。`,
+    's5-bt1': `搭建 Cloud 项目`,
+    's5-step1': `<h4>打开 Google Cloud Console</h4><p>搜索并打开它——界面看起来很密集，但你只需要用到其中几个页面。</p>`,
+    's5-step2': `<h4>创建一个新项目</h4><p>名字随意。这个项目就是代表 Hermes 去申请权限的那个“应用”。</p>`,
+    's5-step3': `<h4>启用你需要的 API</h4><p>逐个搜索 Gmail、Calendar、Drive、Docs 和 Sheets，分别点击“Enable API”。</p>`,
+    's5-step4': `<h4>设置 OAuth 同意屏幕</h4><p>给应用起名，把你的邮箱填为支持邮箱和联系邮箱，受众选择<strong>External</strong>——反正你只是在给自己授权。</p>`,
+    's5-step5': `<h4>创建 OAuth 客户端</h4><p>应用类型选<strong>Desktop app</strong>，然后下载 JSON 凭据文件。</p>`,
+    's5-step6': `<h4>把自己加为测试用户</h4><p>在 Audience 标签页里，加上你要连接的那个 Google 账号。</p>`,
+    's5-bt2': `完成身份验证`,
+    's5-step7': `<h4>把 JSON 发给 Hermes</h4><p>把文件拖进桌面应用，告诉它你在设置 Google Workspace——回答它接下来问的问题。</p>`,
+    's5-step8': `<h4>打开它生成的验证链接</h4><p>用你要连接的账号登录，遇到“未验证应用”的警告直接继续——这是正常的，毕竟这个应用是你自己创建的。</p>`,
+    's5-step9': `<h4>授予权限</h4><p>选择要允许的权限，或者为了完整功能直接全部授权。</p>`,
+    's5-step10': `<h4>把跳转后的 URL 复制回 Hermes</h4><p>授权完成后会跳到一个看起来像是“坏掉”的页面——把地址栏里的这个 URL 复制下来，粘贴回对话里完成设置。</p>`,
+    's5-bt3': `试试看`,
+    's5-step11': `<h4>试几个请求</h4><p>让它总结收件箱、安排一次会议，或者更新某个 Doc 或 Sheet。如果排版出错了，直接让 Hermes 按文档里其他地方已有的格式去调整就行。</p>`,
+
+    's6-h2': `主动式例行任务`,
+    's6-dek': `把任何重复性任务交给 Hermes，让它按计划自动完成，不用你再开口。`,
+    's6-meta': `3 步循环 · <span class="tag">需要：任意已连接的工具</span>`,
+    's6-pill1': `搭建技能`,
+    's6-pill2': `测试输出`,
+    's6-pill3': `排期执行`,
+    's6-card1': `<h5>周末计划助手</h5><p>最简单的一个——不需要任何集成，只靠网页搜索。</p><ol>
+            <li>描述清楚这个例行任务：在你附近、车程在某个范围内、适合孩子年龄的活动。</li>
+            <li>让 Hermes 把它做成一个技能，先运行一次看看结果。</li>
+            <li>结果没问题之后，让它安排定时任务——比如“每周五早上 8 点把这个发给我”。</li>
+            <li><em>可选：</em>接上 Workspace 之后，可以让它把结果发邮件给你，而不只是在对话里发消息。</li>
+          </ol>`,
+    's6-card2': `<h5>晨间简报</h5><p>从 Calendar、Gmail 和笔记里取材。让它给出今天最需要处理的三件事、接下来的会议，以及还在等你回复的邮件——记得让它写得简短一点。</p>`,
+    's6-card3': `<h5>业务回顾</h5><p>同时整合好几个工具——用 Workspace 发送，用 Mercury 拉收支数据，用 YouTube 和 Substack 看数据表现，用 Granola 取会议记录。还是同一套流程：搭建、测试、排期。</p>`,
+    's6-card4': `<h5>健康回顾</h5><p>每周一份关于体重和训练规律的总结，数据来自 Withings、Apple Health 之类已连接的来源——如果你自己的健身 App 能开放数据，也一样可以用。</p>`,
+    's6-closing': `套路永远是同一个——描述它、测试它、排期它。唯一的限制只是你接了哪些工具。`,
+
+    's7-h2': `渲染并发布：Manim → YouTube`,
+    's7-dek': `把一段脚本变成带解说的动画，直接发布到 YouTube。`,
+    's7-meta': `5 个部分 · <span class="tag">需要：终端、Google Cloud Console</span>`,
+    's7-intro': `这一部分和 Hermes 没有直接关系，完全在你的终端里运行——既可以单独使用，也可以作为 Hermes 触发的流水线里负责渲染的那一半。`,
+    's7-bt1': `安装 Manim`,
+    's7-step1h': `安装系统依赖`,
+    's7-step2h': `搭建项目`,
+    's7-step3h': `安装 Manim`,
+    's7-lbl1': `渲染一段脚本：`,
+    's7-lbl2': `加上解说：`,
+    's7-lbl3': `把音频和视频对齐：`,
+    's7-bt2': `设置 YouTube API`,
+    's7-yt1': `<h4>创建一个项目</h4><p>打开 <a class="inline-link" href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a>，点开项目下拉菜单 → New Project → 命名为 <code>youtube-uploader</code> → Create，然后选中它。</p>`,
+    's7-yt2': `<h4>启用 API</h4><p>打开<a class="inline-link" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API 页面</a>，点击 Enable。</p>`,
+    's7-yt3': `<h4>设置 OAuth 同意屏幕</h4><p>打开<a class="inline-link" href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">同意屏幕页面</a>。User type 选 External → Create。填好应用名称（“YouTube Uploader”）、支持邮箱和开发者联系邮箱。保存并继续——这里可以跳过 Scopes 和 Test Users 页面——然后回到控制面板。</p>`,
+    's7-yt4': `<h4>把自己加为测试用户</h4><p>在同一个同意屏幕里，打开 Audience 标签页，找到 Test users，点击 Add Users，加上你自己的 Gmail 地址。</p>`,
+    's7-yt4-callout': `跳过这一步，第一次验证的时候就会碰到 <strong>Error 403: access_denied</strong>。`,
+    's7-yt5': `<h4>创建凭据</h4><p>打开<a class="inline-link" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">凭据页面</a>，点击 + Create Credentials → OAuth client ID。应用类型选 Desktop app，命名为“Hermes Uploader”，创建。</p>`,
+    's7-yt6h': `获取你的 client secret`,
+    's7-yt6p': `如果 Download JSON 按钮点不动，就在凭据列表里点开那个客户端名称，手动复制 Client ID 和 Client Secret。用它们创建 <code>~/youtube-oauth.json</code>：`,
+    's7-bt3': `搭建上传脚本`,
+    's7-create-file': `然后创建 <strong style="color:var(--text);">yt_upload.py</strong>：`,
+    's7-fix-callout': `原始笔记里有个小问题需要修正：最后这行判断两边都需要真正的双下划线——<code>if __name__ == "__main__":</code>——这种符号在经过 markdown 或聊天格式化时很容易丢掉。`,
+    's7-bt4': `完成一次身份验证`,
+    's7-auth-p': `它会打印一个 URL——打开它、完成授权，再把验证码粘贴回去。token 会被保存下来，所以这一步只需要做一次。`,
+    's7-bt5': `渲染并上传`,
+    's7-bt6': `常见坑`,
+    's7-th1': `问题`,
+    's7-th2': `解决办法`,
+    's7-fix1': `在 OAuth 同意屏幕里把你的 Gmail 加为测试用户。`,
+    's7-fix2': `手动复制 Client ID 和 Secret，自己创建 JSON 文件。`,
+    's7-fix3': `音频速度必须保持在 0.5x 到 2.0x 之间——调整 TTS 文本的长短来适配这个范围。`,
+    's7-fix4': `在 Linux 上换用“DejaVu Sans Mono”代替。`,
+
+    's8-h2': `能力清单`,
+    's8-dek': `一份参考清单，列出大家实际会让 Hermes 处理的事情，按类别浏览。`,
+    's8-meta': `11 个类别 · 125 个示例 · <span class="tag">需要：你接了什么就能用什么</span>`,
+    's8-intro': `下面这些都不需要照搬原文。用你自己的话说出大致需求，指向你自己的账号和文件，如果 Hermes 需要更多细节，让它自己来追问。`,
+    's8-cat1': `网页与浏览器自动化`,
+    's8-cat2': `编程与开发`,
+    's8-cat3': `服务器与系统管理`,
+    's8-cat4': `GitHub 与版本控制`,
+    's8-cat5': `个人记忆与回溯`,
+    's8-cat6': `消息与沟通`,
+    's8-cat7': `文档与内容处理`,
+    's8-cat8': `多智能体协同`,
+    's8-cat9': `排期与日常自动化`,
+    's8-cat10': `API 与外部集成`,
+    's8-cat11': `自主学习与技能创建`,
+
+    's8-list1': `<li>每天抓取竞争对手网站上的商品价格。</li>
+          <li>监控房产网站，发现新上架的房源。</li>
+          <li>从有访问限制的网站后台里提取表格数据。</li>
+          <li>查询机票价格，降价时提醒你。</li>
+          <li>自动完成一个多步骤的网页表单。</li>
+          <li>每天从账单门户下载发票。</li>
+          <li>每天自动给指定网址截图。</li>
+          <li>提取某个域名下所有的外部链接。</li>
+          <li>把热门的 GitHub 仓库整理成一份结构化列表。</li>
+          <li>按关键词抓取招聘网站上的职位。</li>
+          <li>监控一个 RSS 订阅源，总结新发布的内容。</li>
+          <li>检查某个网页的视觉排版有没有变化。</li>
+          <li>跳过简单的 cookie 同意弹窗，提取页面文字。</li>
+          <li>抓取并清洗某个电商商品的评论。</li>
+          <li>把一份混乱的 HTML 表格转换成整洁的 CSV 文件。</li>`,
+
+    's8-list2': `<li>写一个 Python 脚本批量重命名图片文件。</li>
+          <li>调试一个 React 组件的渲染报错。</li>
+          <li>把老旧的 JavaScript 代码重构成 TypeScript。</li>
+          <li>为一个 Node.js 应用生成 Dockerfile。</li>
+          <li>为某个 Python 函数写单元测试。</li>
+          <li>在 Docker 容器里安全地执行一个 Python 脚本。</li>
+          <li>把一份 JSON 数据集转换成可视化图表。</li>
+          <li>搭建一个基础的 Express.js 后端骨架。</li>
+          <li>优化一条运行缓慢的 SQL 查询。</li>
+          <li>用 Prettier 格式化杂乱的代码文件。</li>
+          <li>在 StackOverflow 上搜索完全匹配的报错日志。</li>
+          <li>把一个 Bash 自动化脚本翻译成 Python。</li>
+          <li>为一个新的 Next.js 路由生成基础代码。</li>
+          <li>写一个脚本把图片压缩成 WebP 格式。</li>
+          <li>解析 NGINX 访问日志，找出 404 错误。</li>`,
+
+    's8-list3': `<li>通过 SSH 连接服务器，重启一个崩溃的后台服务。</li>
+          <li>删除服务器上超过 30 天的日志文件。</li>
+          <li>把本地目录备份到远程云服务器。</li>
+          <li>检查 CPU 和内存使用情况，出现峰值时提醒。</li>
+          <li>在一台 VPS 上自主安装并配置 Tailscale。</li>
+          <li>用 rsync 把本地文件同步到远程 NAS。</li>
+          <li>在 iptables 里封锁某个恶意 IP 地址。</li>
+          <li>用 Certbot 续期即将过期的 SSL 证书。</li>
+          <li>在硬盘里查找重复文件。</li>
+          <li>检查多个分区的可用磁盘空间。</li>
+          <li>在周末自动更新服务器上的软件包。</li>
+          <li>把项目文件夹打包并加密保护。</li>
+          <li>把编译好的应用部署到预发布服务器。</li>
+          <li>监控一个后台进程，挂掉就自动重启。</li>
+          <li>实时追踪生产环境的日志文件，查找特定错误。</li>`,
+
+    's8-list4': `<li>读取一个未关闭的 GitHub issue，起草修复代码。</li>
+          <li>审查一个待处理的 pull request，检查安全隐患。</li>
+          <li>克隆一个仓库并总结它的架构。</li>
+          <li>自动合并来自 Dependabot 且测试通过的 PR。</li>
+          <li>根据提交历史生成一份详细的 CHANGELOG。</li>
+          <li>把本地的文件改动推送到一个新的 Git 分支。</li>
+          <li>自主解决简单的 Git 合并冲突。</li>
+          <li>在仓库历史里查找某个 bug 是何时引入的。</li>
+          <li>在允许提交之前对整个仓库做一次代码检查。</li>
+          <li>打一个新的发布标签，并起草发布说明。</li>`,
+
+    's8-list5': `<li>回忆三周前在对话里分享过的某个具体网址。</li>
+          <li>根据过去的对话总结你的工作风格。</li>
+          <li>记住你对生成 Markdown 文件格式的偏好。</li>
+          <li>找出几个月前随口提过的一个旧项目想法。</li>
+          <li>提醒你过去某个项目用到了哪些具体工具。</li>
+          <li>总结一份关于你编码和调试习惯的画像。</li>
+          <li>在过去的对话里搜索某个具体的 API key 或 token。</li>
+          <li>根据最近完成的任务更新一份个人简介。</li>
+          <li>回忆上个月解决某个 bug 的具体步骤。</li>
+          <li>用你一贯的个人语气起草一封邮件。</li>`,
+
+    's8-list6': `<li>把 Discord 服务器里的重要提醒转发到 Telegram。</li>
+          <li>把一个消息很多的 Slack 频道，隔夜整理成一份简报。</li>
+          <li>在你忙的时候，自动回复特定的 WhatsApp 消息。</li>
+          <li>把个人和工作消息分流到不同的智能体身份。</li>
+          <li>每天早上通过短信发一条问候，附带天气更新。</li>
+          <li>阅读一个 Teams 讨论串，提取行动事项整理成待办清单。</li>
+          <li>后台服务器重启时，通知某个 Discord 频道。</li>
+          <li>自动把收到的 Slack 消息翻译成英文。</li>
+          <li>根据 Slack 对话里的上下文起草一封邮件回复。</li>
+          <li>如果关键服务器掉线，通过 Signal 发一条紧急提醒。</li>`,
+
+    's8-list7': `<li>把一份 50 页的 PDF 浓缩成一页的高层摘要。</li>
+          <li>从一份杂乱的文档里提取所有邮箱地址。</li>
+          <li>根据一份 YouTube 视频文字稿生成结构化大纲。</li>
+          <li>把原始的会议记录整理成格式规范的 Jira 工单。</li>
+          <li>把一份 markdown 文件从英文翻译成西班牙语。</li>
+          <li>对一段原始文本做拼写检查和排版。</li>
+          <li>把一份要点列表整理成一篇连贯的博客文章草稿。</li>
+          <li>从一篇学术论文里提取核心论点。</li>
+          <li>把一份 Excel 表格转换成 Markdown 表格。</li>
+          <li>把一段语音备忘录转写成结构化的待办清单。</li>`,
+
+    's8-list8': `<li>派生一个“研究员”子智能体去收集网络数据。</li>
+          <li>把收集到的数据交给“编码员”子智能体写脚本。</li>
+          <li>用一个“审查员”子智能体检查编码员的成果。</li>
+          <li>通过内部看板自动分配任务。</li>
+          <li>恢复一个失败的子任务，并重新分配给另一个智能体。</li>
+          <li>并行运行三个负责抓取数据的子智能体。</li>
+          <li>协调不同专长智能体之间的任务交接。</li>
+          <li>自动批准子智能体提出的简单命令执行请求。</li>
+          <li>在同一台机器上同时运行个人和工作两个智能体。</li>
+          <li>子智能体完成特定任务后，清理它的工作区。</li>`,
+
+    's8-list9': `<li>每天早上 8 点把晨间简报发到你的手机上。</li>
+          <li>每周日晚上运行一次本地备份脚本。</li>
+          <li>每天查询银行 API，看有没有新的交易记录。</li>
+          <li>每 5 分钟检查一次某个服务的在线状态。</li>
+          <li>每周五自动发邮件汇报项目进展。</li>
+          <li>每个月清理一次本地的下载文件夹。</li>
+          <li>每小时探测一次健康检查地址，确保服务在线。</li>
+          <li>每天获取天气，下雨的话安排一条提醒。</li>
+          <li>每天早上 7 点整理一份行业新闻摘要。</li>
+          <li>每天结束时总结当天完成的所有后台任务。</li>`,
+
+    's8-list10': `<li>连接 Stripe，拉取每月营收数据。</li>
+          <li>自主在 Notion 数据库里新增一行记录。</li>
+          <li>查询 PostgreSQL 数据库，获取活跃用户数。</li>
+          <li>把处理好的文件上传到 AWS S3 存储桶。</li>
+          <li>从 AWS Secrets Manager 里取出一个环境密钥。</li>
+          <li>在 Google Calendar 里新建一个日程安排。</li>
+          <li>直接从 Jira 拉取最近的 bug 工单。</li>
+          <li>自动把项目更新发布到 X（推特）。</li>
+          <li>在 Make 或 Zapier 里触发某个特定的 webhook。</li>
+          <li>读取并整理来自公司内部 API 的数据。</li>`,
+
+    's8-list11': `<li>把一次顺利完成的工作流保存为可复用的技能。</li>
+          <li>发现更快的执行路径后，优化已有的技能。</li>
+          <li>审查智能体的技能库，去掉多余的步骤。</li>
+          <li>把一次性的任务自动整理成可复用的操作手册。</li>
+          <li>在新服务器上执行之前学到的部署技能。</li>
+          <li>改进某个已保存的 Python 自动化技能里的错误处理。</li>
+          <li>把生成的工作流技能分享到社区中心。</li>
+          <li>把过去用过的数据清洗技能套用到一份全新的数据集上。</li>
+          <li>自动为新创建的智能体技能写文档。</li>
+          <li>用过去的排障技能修复一个反复出现的系统错误。</li>`,
+
+    'footer': `<strong>手册到此结束。</strong>这些步骤来自一次具体的 Hermes 实操演示——你那个版本的菜单可能略有不同，按需调整就好。基础都接通之后，接下来最值得做的，就是把那些占用你一整周的重复性任务交出去。`
+  };
+
+  function setLang(lang){
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if(lang === 'zh' && zh[key] !== undefined){
+        el.innerHTML = zh[key];
+      } else {
+        el.innerHTML = originalContent[key];
+      }
+    });
+    document.documentElement.lang = (lang === 'zh') ? 'zh-CN' : 'en';
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+    });
+  }
+</script>
+
+</body>
+</html>
